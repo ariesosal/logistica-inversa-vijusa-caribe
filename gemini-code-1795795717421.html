@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Modelo de Logística Inversa | VIJUSA CARIBE C.A.</title>
+  <style>
+    :root {
+      --primary: #0f4c81;
+      --primary-dark: #093256;
+      --accent: #00a896;
+      --accent-soft: #e6f6f4;
+      --warning: #d97706;
+      --warning-soft: #fef3c7;
+      --danger: #dc2626;
+      --danger-soft: #fee2e2;
+      --bg: #f4f7fb;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #dbe4ee;
+      --shadow: 0 10px 25px rgba(15, 76, 129, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      padding-bottom: 3rem;
+    }
+
+    header {
+      background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+      color: #fff;
+      padding: 2.2rem 1.2rem 2.6rem;
+      text-align: center;
+      border-bottom: 4px solid var(--accent);
+    }
+
+    .badge {
+      display: inline-block;
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      padding: 0.3rem 0.85rem;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      margin-bottom: 0.75rem;
+    }
+
+    header h1 {
+      font-size: clamp(1.5rem, 3vw, 2.2rem);
+      margin-bottom: 0.5rem;
+    }
+
+    header p {
+      max-width: 780px;
+      margin: 0 auto;
+      color: #dbeafe;
+      font-size: 0.98rem;
+    }
+
+    .container {
+      max-width: 1050px;
+      margin: -1.5rem auto 0;
+      padding: 0 1rem;
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: 14px;
+      padding: 1.5rem;
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+      margin-bottom: 1.5rem;
+    }
+
+    .section-title {
+      font-size: 1.2rem;
+      color: var(--primary-dark);
+      margin-bottom: 0.35rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .section-subtitle {
+      color: var(--muted);
+      font-size: 0.92rem;
+      margin-bottom: 1.2rem;
+    }
+
+    /* Ficha técnica */
+    .info-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 1rem;
+    }
+
+    .info-item {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.95rem 1rem;
+    }
+
+    .info-label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--primary);
+      letter-spacing: 0.4px;
+      margin-bottom: 0.25rem;
+    }
+
+    .info-value {
+      font-size: 0.95rem;
+      color: var(--text);
+      font-weight: 500;
+    }
+
+    /* Ruta visual */
+    .route-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.6rem;
+      background: var(--accent-soft);
+      border: 1px solid #b5e4de;
+      border-radius: 12px;
+      padding: 1rem;
+      margin-top: 1rem;
+    }
+
+    .route-node {
+      background: #fff;
+      border: 1px solid #99d8d0;
+      border-radius: 8px;
+      padding: 0.55rem 0.85rem;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--primary-dark);
+      flex: 1 1 160px;
+      text-align: center;
+    }
+
+    .route-node span {
+      display: block;
+      font-size: 0.76rem;
+      font-weight: 400;
+      color: var(--muted);
+    }
+
+    .route-arrow {
+      font-weight: bold;
+      color: var(--accent);
+      font-size: 1.2rem;
+    }
+
+    /* Diagrama interactivo de 5 pasos */
+    .steps-nav {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 0.75rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .step-btn {
+      background: #f8fafc;
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      padding: 0.9rem 0.8rem;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      position: relative;
+    }
+
+    .step-btn:hover {
+      border-color: var(--accent);
+      transform: translateY(-2px);
+    }
+
+    .step-btn.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+      box-shadow: 0 8px 18px rgba(15, 76, 129, 0.22);
+    }
+
+    .step-num {
+      display: inline-block;
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      padding: 0.18rem 0.55rem;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--primary-dark);
+      margin-bottom: 0.45rem;
+    }
+
+    .step-btn.active .step-num {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .step-btn-title {
+      font-weight: 700;
+      font-size: 0.95rem;
+      display: block;
+    }
+
+    .step-detail-box {
+      background: #f8fafc;
+      border-left: 5px solid var(--accent);
+      border-radius: 10px;
+      padding: 1.3rem;
+      border-top: 1px solid var(--border);
+      border-right: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      animation: fadeIn 0.25s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .step-detail-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .step-detail-header h3 {
+      color: var(--primary-dark);
+      font-size: 1.15rem;
+    }
+
+    .tag-tramo {
+      background: var(--warning-soft);
+      color: #92400e;
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 0.25rem 0.7rem;
+      border-radius: 999px;
+    }
+
+    .detail-list {
+      margin: 0.75rem 0 0.9rem 1.2rem;
+    }
+
+    .detail-list li {
+      margin-bottom: 0.4rem;
+      font-size: 0.95rem;
+    }
+
+    .chem-alert {
+      background: var(--warning-soft);
+      border: 1px solid #fcd34d;
+      color: #78350f;
+      padding: 0.75rem 0.95rem;
+      border-radius: 8px;
+      font-size: 0.9rem;
+    }
+
+    /* Simulador de decisión */
+    .sim-controls {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 1rem;
+      margin-bottom: 1rem;
+    }
+
+    .control-group label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--primary-dark);
+      margin-bottom: 0.35rem;
+    }
+
+    select {
+      width: 100%;
+      padding: 0.65rem 0.75rem;
+      border-radius: 8px;
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      font-size: 0.92rem;
+      color: var(--text);
+    }
+
+    .sim-result {
+      border-radius: 10px;
+      padding: 1.1rem 1.2rem;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+    }
+
+    .sim-result.return-ok {
+      background: var(--accent-soft);
+      border-color: #99d8d0;
+    }
+
+    .sim-result.special-case {
+      background: var(--danger-soft);
+      border-color: #fca5a5;
+    }
+
+    .sim-result h4 {
+      margin-bottom: 0.4rem;
+      font-size: 1rem;
+    }
+
+    .footer-note {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.85rem;
+      margin-top: 1.5rem;
+    }
+
+    @media (max-width: 640px) {
+      .route-arrow {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="badge">Modelo Básico de Logística Inversa · Propuesta Interactiva</div>
+    <h1>Gestión de Retornos Químicos: VIJUSA CARIBE C.A.</h1>
+    <p>
+      Guía operativa paso a paso para la detección, contención y retorno controlado de envases de <strong>cloro</strong> con fuga en rutas de larga distancia hacia la Isla de Margarita.
+    </p>
+  </header>
+
+  <main class="container">
+
+    <!-- 1. Ficha de Contexto y Ubicación -->
+    <section class="card">
+      <h2 class="section-title">1. Datos del Entorno y Caso de Estudio</h2>
+      <p class="section-subtitle">Información detallada de la empresa, ubicación de origen, productos y ruta logística.</p>
+
+      <div class="info-grid">
+        <div class="info-item">
+          <div class="info-label">Empresa / Entorno</div>
+          <div class="info-value">VIJUSA CARIBE C.A. (Fabricación y distribución de productos químicos de limpieza)</div>
+        </div>
+        <div class="info-item">
+          <div class="info-label">Dirección de Planta / Origen</div>
+          <div class="info-value">Av. Florencio Jiménez, km 5 vía Quíbor, galpón s/n, sector Cerritos Blancos, Barquisimeto, Edo. Lara, Venezuela.</div>
+        </div>
+        <div class="info-item">
+          <div class="info-label">Producto Analizado</div>
+          <div class="info-value"><strong>Cloro líquido</strong> en bidón plástico resistente (dentro de despachos habituales junto a <strong>jabón líquido</strong> en bidones).</div>
+        </div>
+        <div class="info-item">
+          <div class="info-label">Incidencia Modelo</div>
+          <div class="info-value">Envases con fuga, goteo, tapa floja o degradación del material por traslado prolongado y manipulación.</div>
+        </div>
+      </div>
+
+      <div class="route-bar" aria-label="Ruta logística directa e inversa">
+        <div class="route-node">
+          1. Barquisimeto (Lara)
+          <span>Planta VIJUSA CARIBE C.A. (Origen / Retorno)</span>
+        </div>
+        <div class="route-arrow">⇄</div>
+        <div class="route-node">
+          2. Tránsito Terrestre
+          <span>Carretera nacional hasta Anzoátegui</span>
+        </div>
+        <div class="route-arrow">⇄</div>
+        <div class="route-node">
+          3. Puerto / Ferri
+          <span>Cruce marítimo hacia Nueva Esparta</span>
+        </div>
+        <div class="route-arrow">⇄</div>
+        <div class="route-node">
+          4. Isla de Margarita
+          <span>Cliente / Punto de entrega final</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. Diagrama Interactivo de 5 Pasos -->
+    <section class="card">
+      <h2 class="section-title">2. Flujo Guía de Logística Inversa (Haz clic en cada paso)</h2>
+      <p class="section-subtitle">Selecciona cada etapa para visualizar qué acciones aplicar cuando se detecta un bidón de cloro con fuga.</p>
+
+      <div class="steps-nav" id="stepsNav">
+        <button class="step-btn active" onclick="selectStep(0)">
+          <span class="step-num">Paso 1</span>
+          <span class="step-btn-title">Detección de Fuga</span>
+        </button>
+        <button class="step-btn" onclick="selectStep(1)">
+          <span class="step-num">Paso 2</span>
+          <span class="step-btn-title">Aislamiento y Contención</span>
+        </button>
+        <button class="step-btn" onclick="selectStep(2)">
+          <span class="step-num">Paso 3</span>
+          <span class="step-btn-title">Registro y Reporte</span>
+        </button>
+        <button class="step-btn" onclick="selectStep(3)">
+          <span class="step-num">Paso 4</span>
+          <span class="step-btn-title">Retorno o Manejo Especial</span>
+        </button>
+        <button class="step-btn" onclick="selectStep(4)">
+          <span class="step-num">Paso 5</span>
+          <span class="step-btn-title">Revisión y Prevención</span>
+        </button>
+      </div>
+
+      <div class="step-detail-box" id="stepDetailBox">
+        <!-- Se rellena dinámicamente con JavaScript -->
+      </div>
+    </section>
+
+    <!-- 3. Simulador de Decisión de Retorno -->
+    <section class="card">
+      <h2 class="section-title">3. Simulador de Decisión: ¿Cuándo regresa a Barquisimeto?</h2>
+      <p class="section-subtitle">
+        Aunque la logística inversa busca retornar el producto/envase a <strong>VIJUSA CARIBE C.A.</strong>, en productos químicos de viaje largo (varios días por carretera y ferri) la decisión depende de la gravedad de la fuga. Prueba distintas combinaciones:
+      </p>
+
+      <div class="sim-controls">
+        <div class="control-group">
+          <label for="tramoSelect">¿Dónde se detectó la incidencia?</label>
+          <select id="tramoSelect" onchange="updateSimulator()">
+            <option value="barquisimeto">En carga / salida de Barquisimeto</option>
+            <option value="transito">En ruta hacia Anzoátegui o embarque en ferri</option>
+            <option value="margarita" selected>Al descargar o recibir en Margarita</option>
+          </select>
+        </div>
+
+        <div class="control-group">
+          <label for="estadoSelect">Estado del envase de cloro</label>
+          <select id="estadoSelect" onchange="updateSimulator()">
+            <option value="leve" selected>Tapa floja o goteo leve (envase íntegro y sellable)</option>
+            <option value="rajado">Bidón rajado, deformado o plástico degradado con fuga activa</option>
+            <option value="vacio">Envase vacío o con residuo mínimo tras pérdida</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="sim-result return-ok" id="simResult">
+        <!-- Se rellena dinámicamente con JavaScript -->
+      </div>
+    </section>
+
+    <p class="footer-note">
+      Complemento web interactivo del diagrama físico · Modelo de Logística Inversa aplicado a VIJUSA CARIBE C.A. (Barquisimeto – Margarita).
+    </p>
+
+  </main>
+
+  <script>
+    const stepsData = [
+      {
+        title: "Paso 1: Detección del envase con fuga o daño",
+        tramo: "Barquisimeto · Ruta Anzoátegui · Ferri · Margarita",
+        desc: "Identificación temprana de cualquier anomalía en los bidones de cloro durante el trayecto de varios días hacia la Isla de Margarita.",
+        actions: [
+          "Revisar visualmente tapas, sellos, costuras del bidón y presencia de humedad o manchas en la base de la carga.",
+          "Verificar que el cloro esté en el envase plástico compatible y resistente (evitando envases debilitados por calor o luz).",
+          "Detectar olores fuertes a cloro durante las paradas en carretera, antes de subir al ferri en Anzoátegui o al descargar en Margarita."
+        ],
+        alert: "Nota química: El cloro requiere envases adecuados y opacos/resistentes; si el plástico no es el indicado o se golpea, se debilita y genera fugas."
+      },
+      {
+        title: "Paso 2: Aislamiento y contención inmediata",
+        tramo: "Punto donde ocurre la incidencia",
+        desc: "Separar el bidón afectado del resto de la mercancía para evitar contaminación cruzada, daños a otros envases o riesgos al personal.",
+        actions: [
+          "Apartar el bidón de cloro con fuga lejos de los bidones de jabón líquido u otros productos químicos (nunca mezclar líquidos derramados).",
+          "Colocar el bidón dentro de una bandeja, bolsa gruesa de contención o recipiente secundario seguro.",
+          "Manipular usando guantes y ventilación adecuada, asegurando que no gotee sobre el piso del camión ni del ferri."
+        ],
+        alert: "Seguridad prioritaria: Un derrame de cloro en espacios cerrados (cava del camión o bodega de ferri) libera vapores irritantes y daña el resto de la carga."
+      },
+      {
+        title: "Paso 3: Registro y reporte de logística inversa",
+        tramo: "Flujo de información hacia Barquisimeto",
+        desc: "Documentar el evento para activar el retorno físico o administrativo hacia la sede principal en Cerritos Blancos.",
+        actions: [
+          "Registrar: Nombre del producto (Cloro), presentación/capacidad del bidón, cantidad afectada y lote.",
+          "Indicar el tramo exacto (Barquisimeto, tránsito Anzoátegui, ferri o Margarita) y tomar fotografía del envase.",
+          "Enviar el reporte al área de despacho/control de VIJUSA CARIBE C.A. en Barquisimeto."
+        ],
+        alert: "Clave de control: Sin registro del motivo de la fuga, la empresa no puede corregir fallas de proveedores de envases o de estiba en ruta."
+      },
+      {
+        title: "Paso 4: Decisión de retorno a VIJUSA CARIBE C.A. o manejo especial",
+        tramo: "Retorno Margarita → Ferri → Anzoátegui → Barquisimeto",
+        desc: "Definir si el envase vuelve físicamente a la planta de Barquisimeto o requiere manejo especial antes del traslado.",
+        actions: [
+          "Retorno físico a planta: Si la fuga era por tapa floja o daño leve y el bidón queda bien sellado y contenido, regresa en el transporte de vuelta hasta Av. Florencio Jiménez, km 5 vía Quíbor (Barquisimeto) para inspección.",
+          "Casos especiales (no todo vuelve igual): Si el bidón está roto o con fuga activa peligrosa para viajar varios días en ferri y carretera, se trasvasa/contiene de forma segura o se gestiona su disposición controlada en destino, retornando el reporte y/o envase limpio.",
+          "Reponer o ajustar al cliente en Margarita según el acuerdo comercial de devolución."
+        ],
+        alert: "Criterio logístico: En trayectos largos de varios días, transportar un químico con fuga activa sin contención viola normas básicas de seguridad."
+      },
+      {
+        title: "Paso 5: Revisión en origen y mejora preventiva",
+        tramo: "Planta VIJUSA CARIBE C.A. (Cerritos Blancos, Barquisimeto)",
+        desc: "Cierre del ciclo de logística inversa analizando la causa raíz para evitar futuras pérdidas.",
+        actions: [
+          "Inspeccionar en Barquisimeto los envases retornados para verificar si falló la rosca, el sello o el espesor del plástico.",
+          "Ajustar el método de acomodo y sujeción de los bidones de cloro y jabón líquido para soportar el viaje hasta Anzoátegui y el ferri.",
+          "Actualizar las recomendaciones de embalaje y recepción con los transportistas y clientes de Margarita."
+        ],
+        alert: "Resultado esperado: Menos devoluciones, mayor seguridad química y ahorro en costos de transporte de retorno."
+      }
+    ];
+
+    function selectStep(index) {
+      const buttons = document.querySelectorAll('.step-btn');
+      buttons.forEach((btn, i) => {
+        btn.classList.toggle('active', i === index);
+      });
+
+      const step = stepsData[index];
+      const box = document.getElementById('stepDetailBox');
+      box.innerHTML = `
+        <div class="step-detail-header">
+          <h3>${step.title}</h3>
+          <span class="tag-tramo">📍 ${step.tramo}</span>
+        </div>
+        <p>${step.desc}</p>
+        <ul class="detail-list">
+          ${step.actions.map(item => `<li>${item}</li>`).join('')}
+        </ul>
+        <div class="chem-alert">⚠️ <strong>Detalle clave:</strong> ${step.alert}</div>
+      `;
+    }
+
+    function updateSimulator() {
+      const tramo = document.getElementById('tramoSelect').value;
+      const estado = document.getElementById('estadoSelect').value;
+      const resultBox = document.getElementById('simResult');
+
+      let title = "";
+      let text = "";
+      let isReturnOk = true;
+
+      if (estado === "leve") {
+        isReturnOk = true;
+        if (tramo === "barquisimeto") {
+          title = "✅ Retorno inmediato a planta (Sin viajar a Margarita)";
+          text = "Como el camión aún está en Barquisimeto, el bidón de cloro se devuelve directamente al galpón en Cerritos Blancos, se reenvasa o sella correctamente y se sustituye antes de salir hacia Anzoátegui.";
+        } else if (tramo === "transito") {
+          title = "✅ Contención en ruta y retorno en viaje de vuelta";
+          text = "Se ajusta el cierre, se coloca en recipiente de contención secundaria aislado del jabón líquido y se registra para retornar a VIJUSA CARIBE C.A. (Barquisimeto) en el viaje de regreso.";
+        } else {
+          title = "✅ Retorno programado desde Margarita hacia Barquisimeto";
+          text = "Una vez sellado y asegurado en contención secundaria, el bidón regresa en la unidad de retorno (Margarita → Ferri → Anzoátegui → Barquisimeto) junto con su guía de devolución para revisión de calidad.";
+        }
+      } else if (estado === "rajado") {
+        isReturnOk = false;
+        title = "🛑 Caso especial: Contención prioritaria antes de cualquier traslado";
+        text = "Un bidón de cloro rajado o con plástico degradado NO debe viajar varios días en ferri y carretera goteando. Primero se aísla y trasvasa a un envase apto o se gestiona de forma segura en el punto más cercano, enviando a VIJUSA CARIBE C.A. (Barquisimeto) el reporte fotográfico, el registro de pérdida y, si es seguro, el envase vacío descontaminado para evaluar la falla del material.";
+      } else {
+        isReturnOk = true;
+        title = "♻️ Retorno del envase para evaluación o reciclaje controlado";
+        text = "Al no haber derrame activo de químico, el envase vacío se etiqueta como 'No conforme / Fuga previa' y regresa a la sede de Barquisimeto para inspeccionar por qué falló el plástico o la tapa y evitar que vuelva a ocurrir.";
+      }
+
+      resultBox.className = "sim-result " + (isReturnOk ? "return-ok" : "special-case");
+      resultBox.innerHTML = `<h4>${title}</h4><p>${text}</p>`;
+    }
+
+    // Inicializar vista
+    selectStep(0);
+    updateSimulator();
+  </script>
+</body>
+</html>
